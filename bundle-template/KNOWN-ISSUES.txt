@@ -1,0 +1,46 @@
+ALBION reconstruction - MINIMAL build - KNOWN ISSUES
+=====================================================
+
+BY DESIGN in this build:
+
+* No sound and no music. The engine runs with its original `quiet`
+  command-line switch (No_AIL = TRUE), so the Miles audio library is never
+  initialised. A working sound line exists in the parent project but is not
+  part of this minimal release.
+* Mouse (minimal change, 2026-12-05): the original engine moved its cursor
+  only from Int33 relative mickeys delivered to the event callback it
+  installs with fn 0x0C. Measured with DOSBox-X 2026.01.02: that callback
+  fires, but DOSBox-X never fills the mickey registers for it - captured
+  or not - so the cursor never moved, while clicks worked (buttons come
+  from the Int33 fn 0x03 poll). The minimal fix in BBSYSTEM.C: after 50
+  mickey-less callbacks, SYSTEM_SystemTask drives the cursor from the
+  polled Int33 fn 0x03 ABSOLUTE position (live in both modes), mapped
+  from the driver's virtual coordinate box (queried with the DOSBox-X
+  extension fn 0x31, standard fallback 0..639/0..199) onto the game's
+  mouse clip area. The first callback that carries mickeys again hands
+  control back to the untouched relative path, so a real DOS mouse
+  driver keeps the original behaviour completely.
+
+ENGINE-VERSION QUIRKS (the v0.76 source predates the 1.38 retail data):
+
+* New game text says "Welcome to the ALBION-DEMO" + demo instructions.
+  This is in the 051195 engine source; retail 1.38 on the same data shows
+  the correct text, so it is an engine-version difference, not a data or
+  build problem.
+* Saves made with this engine are rejected by retail 1.38 ("Illegal save
+  game file") - different engine version. Expected.
+* "Gametext: System text block conflict." in ERROR.LOG also appears with
+  the retail engine - benign.
+* The menu beep is original behaviour (retail beeps too).
+
+OPEN / COSMETIC:
+
+* Quitting may print "DOS4GW error (2001): exception 0Dh" after the game
+  has already written its exit files - a Watcom CRT teardown fault at the
+  very end; the game has fully finished by then.
+* VESA is set to N in SETUP.INI (the VESA path of this engine version is
+  untested).
+* Issues observed on the parent (sound) line that likely apply here too
+  (not yet re-tested on this build): talk screen missing speaker names,
+  mouse interaction range through walls, 3D scene failures in the first
+  3D room.
