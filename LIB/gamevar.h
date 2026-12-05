@@ -1,0 +1,1 @@
+GAMEVAR.H

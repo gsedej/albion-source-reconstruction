@@ -1,0 +1,1 @@
+DIAGNOST.H
